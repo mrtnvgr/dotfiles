@@ -20,5 +20,5 @@ in {
     };
   };
 
-  environment.systemPackages = [ pkgs.jdk25 ];
+  environment.systemPackages = [ pkgs.moodle-dl ];
 }
