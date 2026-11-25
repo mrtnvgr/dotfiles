@@ -21,5 +21,6 @@ in {
     ./python.nix
     ./platformio.nix
     ./c.nix
+    ./java.nix
   ];
 }
