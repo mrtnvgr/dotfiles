@@ -50,14 +50,14 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "pitchnet";
-  version = "0.7.5";
+  version = "1.0.2";
 
   src = fetchFromGitHub {
     owner = "SessionLoops";
     repo = "PitchNet";
     tag = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-5OPos5ERiV1VPfT6kR+S6crHUIxRzQ2TQ7oatPmU5lk=";
+    hash = "sha256-BEJ1WgG5sM9O/oGmNcnvK91JvZfBDNg3nVa1DWOgsNI=";
   };
 
   # Upstream only treats AI Resynthesis (the neural vocoder) as available on
