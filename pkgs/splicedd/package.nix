@@ -18,20 +18,20 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "splicedd";
-  version = "2.1.1";
+  version = "2.2.1";
 
   src = fetchFromGitHub {
     owner = "ascpixi";
     repo = "splicedd";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-gV0fQEprGzQcIXuuzXwNUQTYALtvxcb50hQzt99Ah1s=";
+    hash = "sha256-4Ovr9CrYp2ZEljbp3yGBOBsHjitfyXPNLu/9zgNa+Tc=";
   };
 
-  cargoHash = "sha256-IdsEXBU1XpiASceOJlhDjlGRe/R2CBkfKUExUFEMaqo=";
+  cargoHash = "sha256-2FB0J8KNAz8uGh9ptHv7OYEnVHglhdoQP20td7HFw74=";
 
   yarnOfflineCache = fetchYarnDeps {
     yarnLock = finalAttrs.src + "/yarn.lock";
-    hash = "sha256-Sms6NYXO3pGeJRXC1jo40sqGmHLyemADgkuaj+NlEjA=";
+    hash = "sha256-E4n6/9gv150cB0Fq/YsIaGsdmRy3rIie19meuVBW1ks=";
   };
 
   cargoRoot = "src-tauri";
