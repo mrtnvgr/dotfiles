@@ -6,11 +6,11 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "torrserver";
-  version = "150";
+  version = "152";
 
   src = fetchurl {
     url = "https://github.com/YouROK/TorrServer/releases/download/MatriX.${finalAttrs.version}/TorrServer-linux-amd64";
-    hash = "sha256-IyZVnlBH/gy+qP02Fo08naEkNGZkD47lUFFkCxVHiK4=";
+    hash = "sha256-C7ggkHnOikur4P8H87ks6gG/6TyHQezcG2LW4lDkV7s=";
   };
 
   # The release asset is a statically linked Go binary.
