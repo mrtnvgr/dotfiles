@@ -10,7 +10,6 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  actions: write
   contents: write
 
 jobs:
@@ -50,6 +49,7 @@ jobs:
         failed=0
         failed_packages=()
 
+        # shellcheck disable=SC2016
         nix eval --raw --impure .#packages.x86_64-linux --apply '
           pkgs: builtins.concatStringsSep "\n" (
             builtins.filter
@@ -101,37 +101,29 @@ jobs:
         echo "failed=$failed" >> "$GITHUB_OUTPUT"
 
     - name: Push changes
-      id: push
       run: |
         for attempt in 1 2 3; do
           git fetch origin main
 
           if [ "$(git rev-list --count origin/main..HEAD)" -eq 0 ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           git rebase origin/main
 
           if [ "$(git rev-list --count origin/main..HEAD)" -eq 0 ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           if git push origin HEAD:main; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
+          echo "Push attempt $attempt failed" >&2
         done
 
         echo "Failed to push changes after 3 attempts" >&2
         exit 1
-
-    - name: Trigger build
-      if: steps.push.outputs.changed == 'true'
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: gh workflow run build.yml --ref main
 
     - name: Fail if any package update failed
       if: always() && steps.update.outputs.failed == '1'
