@@ -101,6 +101,8 @@ stdenv.mkDerivation (finalAttrs: {
     }))
   ];
 
+  passthru.chonky = true;
+
   meta = {
     description = "Faithful 64-bit port of SQ8L, the Ensoniq SQ-80 emulation by Siegfried Kullmann";
     homepage = "https://github.com/sq8l-revival/SQ8L";

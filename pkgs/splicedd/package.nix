@@ -60,6 +60,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     extraArgs = [ "--flake" ];
   };
 
+  passthru.chonky = true;
+
   meta = {
     description = "Custom frontend for the Splice sample library";
     homepage = "https://github.com/ascpixi/splicedd";

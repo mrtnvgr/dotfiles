@@ -47,6 +47,8 @@ maven.buildMavenPackage rec {
     '';
   };
 
+  passthru.chonky = true;
+
   meta = {
     description = "Bitwig Studio extension for supported MIDI controllers";
     homepage = "https://www.mossgrabers.de/Software/Bitwig/Bitwig.html";

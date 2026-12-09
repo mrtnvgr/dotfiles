@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
 
     outputs:
-      packages: ${{ steps.list.outputs.packages }}
+      groups: ${{ steps.list.outputs.groups }}
 
     steps:
     - name: Checkout repository
@@ -42,31 +42,46 @@ jobs:
         NIXPKGS_ALLOW_UNFREE: 1
       run: |
         # shellcheck disable=SC2016
-        packages=$(nix eval --json --impure .#packages.x86_64-linux --apply '
+        groups=$(nix eval --json --impure .#packages.x86_64-linux --apply '
           packages:
-            builtins.filter
+          let
+            cachable = builtins.filter
               (name:
                 let p = packages.${name}; in
                 !(p.meta.broken or false)
                 && !(p.preferLocalBuild or false)
                 && (p.allowSubstitutes or true))
-              (builtins.attrNames packages)
+              (builtins.attrNames packages);
+
+            # Packages with passthru.chonky = true get a dedicated runner; the
+            # rest share one runner. New packages default to the shared runner.
+            chonky = builtins.filter (name: packages.${name}.chonky or false) cachable;
+            tiny = builtins.filter (name: !(packages.${name}.chonky or false)) cachable;
+
+            mkGroup = name: members: {
+              inherit name;
+              installables = map (member: ".#packages.x86_64-linux.${member}") members;
+            };
+          in
+          (if tiny == [ ] then [ ] else [ (mkGroup "tiny" tiny) ])
+          ++ map (name: mkGroup name [ name ]) chonky
         ')
 
-        echo "packages=$packages" >> "$GITHUB_OUTPUT"
+        echo "groups=$groups" >> "$GITHUB_OUTPUT"
 
   build:
-    name: ${{ matrix.package }}
+    name: ${{ matrix.group.name }}
     needs: list-packages
     runs-on: ubuntu-latest
 
-    # One runner per package: Nix already parallelizes derivations, but a
-    # single GitHub runner only has four cores. fail-fast keeps a broken
-    # package from cancelling the builds that are still running.
+    # One runner per group: Nix already parallelizes derivations, but a
+    # single GitHub runner only has four cores. Tiny packages share a runner
+    # to avoid paying the job startup cost for each of them. fail-fast keeps
+    # a broken group from cancelling the builds that are still running.
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.list-packages.outputs.packages) }}
+        group: ${{ fromJSON(needs.list-packages.outputs.groups) }}
 
     steps:
     - name: Checkout repository
@@ -86,12 +101,12 @@ jobs:
         name: mrtnvgr
         authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
 
-    - name: Build package
+    - name: Build group
       env:
         NIXPKGS_ALLOW_UNFREE: 1
       run: |
         nix build --impure --keep-going --no-link --print-out-paths \
-          ".#packages.x86_64-linux.${{ matrix.package }}"
+          ${{ join(matrix.group.installables, ' ') }}
 
   trigger-iso:
     name: Trigger ISO build

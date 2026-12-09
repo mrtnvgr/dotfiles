@@ -149,6 +149,8 @@ stdenv.mkDerivation (finalAttrs: {
     extraArgs = [ "--flake" ];
   };
 
+  passthru.chonky = true;
+
   meta = {
     description = "Lightweight pitch editor with neural pitch detection and vocoder resynthesis";
     homepage = "https://github.com/SessionLoops/PitchNet";

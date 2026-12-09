@@ -31,6 +31,8 @@ pkgs.plugdata.overrideAttrs (prev: {
   '';
 
   passthru = (prev.passthru or { }) // {
+    chonky = true;
+
     updateScript = pkgs.nix-update-script {
       extraArgs = [
         "--flake"
