@@ -37,7 +37,7 @@
     audio.plugins.wine.enable = true;
   };
 
-  services.getty.greetingLine = builtins.readFile ./castle;
+  services.getty.autologinUser = user;
 
   # Presets
   # systemd.user.tmpfiles.rules = [
