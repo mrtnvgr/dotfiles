@@ -84,10 +84,10 @@
 
   modules.generic.services.syncthing = {
     enable = true;
-    devices."Phone" = "FQIYKVL-IKAEVWC-CXKPOBI-WD2LEJO-6WISFMJ-M6ONNIB-YOS6KN7-6VEQQAP";
+    devices."Phone" = "G3NVZ6A-T7YX5EI-RTP2PKL-LJOVBI4-FQMRYRP-VZXTMZK-4V5D66B-37NNNAD";
 
     folders."Music" = {
-      id = "mpgt5-watvo";
+      id = "60108-v4ntl";
       path = "/home/${user}/Music";
       devices = [ "Phone" ];
     };
