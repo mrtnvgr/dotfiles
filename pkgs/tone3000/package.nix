@@ -258,5 +258,11 @@ stdenv.mkDerivation (finalAttrs: {
     sourceProvenance = with lib.sourceTypes; [ fromSource ];
     platforms = lib.platforms.linux;
     mainProgram = "TONE3000";
+    # The vendored NeuralAmpModelerCore calls
+    # `source_group(NAM ${CMAKE_CURRENT_SOURCE_DIR} FILES ...)`, which current
+    # CMake rejects with "source_group given unknown argument". Skip it in CI
+    # (the package is disabled in the audio plugins module) until upstream
+    # fixes that call.
+    broken = true;
   };
 })
