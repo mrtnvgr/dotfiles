@@ -1,10 +1,10 @@
-name: "Update"
+name: "update-custom-pkgs"
 
 on:
   workflow_dispatch:
 
 concurrency:
-  group: update
+  group: update-custom-pkgs
   cancel-in-progress: false
 
 permissions:

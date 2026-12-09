@@ -3,8 +3,10 @@ name: "Build"
 on:
   push:
     branches: [main]
+  # The update-custom-pkgs workflow pushes with GITHUB_TOKEN, which does not
+  # emit push events. Run after it finishes so package updates always get built.
   workflow_run:
-    workflows: ["Update"]
+    workflows: ["update-custom-pkgs"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
