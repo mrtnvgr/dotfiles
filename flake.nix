@@ -27,6 +27,8 @@
 
   outputs = { nixpkgs, ... } @ inputs:
     let
+      systems = [ "x86_64-linux" ];
+
       mkSystem = user: hostname:
         nixpkgs.lib.nixosSystem {
           modules = [
@@ -42,13 +44,20 @@
         };
     in
     {
-      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" ] (system:
+      packages = nixpkgs.lib.genAttrs systems (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
         nixpkgs.lib.filterAttrs
           (_: value: nixpkgs.lib.isDerivation value)
           (import ./pkgs { inherit pkgs; }));
+
+      apps = nixpkgs.lib.genAttrs systems (system: {
+        nixos-generators = {
+          type = "app";
+          program = "${inputs.generators.packages.${system}.nixos-generate}/bin/nixos-generate";
+        };
+      });
 
       nixosConfigurations = {
         # <hostname> = mkSystem <username> <hostname>;

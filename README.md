@@ -47,9 +47,8 @@ This repository contains declarative configurations of my machines.
 
 #### Flashing
 
-- Bring `nixos-generators` into the scope: `nix shell github:nix-community/nixos-generators`
 - Use the `minix` host or create your own
-- Generate an image: `nixos-generate --flake .#<YOUR-HOST-NAME> --format-path genfmts/<FORMAT>.nix`
+- Generate an image: `nix run .#nixos-generators -- --flake .#<YOUR-HOST-NAME> --format-path genfmts/<FORMAT>.nix`
 - Flash: `cat <path-to-image> > /dev/sdX`
 - **Only for isoplus with persistence**:
   - Create a new volume: `fdisk /dev/sdX <<<$'n\np\n\n\n\nw'`
