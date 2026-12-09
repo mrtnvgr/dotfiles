@@ -5,13 +5,20 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   actions: write
   contents: read
 
 jobs:
-  build:
+  list-packages:
     runs-on: ubuntu-latest
+
+    outputs:
+      packages: ${{ steps.list.outputs.packages }}
 
     steps:
     - name: Checkout repository
@@ -22,6 +29,51 @@ jobs:
       with:
         extra_nix_config: |
           experimental-features = nix-command flakes
+          accept-flake-config = true
+          access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+
+    - name: List cacheable packages
+      id: list
+      env:
+        NIXPKGS_ALLOW_UNFREE: 1
+      run: |
+        # shellcheck disable=SC2016
+        packages=$(nix eval --json --impure .#packages.x86_64-linux --apply '
+          packages:
+            builtins.filter
+              (name:
+                let p = packages.${name}; in
+                !(p.meta.broken or false)
+                && !(p.preferLocalBuild or false)
+                && (p.allowSubstitutes or true))
+              (builtins.attrNames packages)
+        ')
+
+        echo "packages=$packages" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.package }}
+    needs: list-packages
+    runs-on: ubuntu-latest
+
+    # One runner per package: Nix already parallelizes derivations, but a
+    # single GitHub runner only has four cores. fail-fast keeps a broken
+    # package from cancelling the builds that are still running.
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.list-packages.outputs.packages) }}
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Install nix
+      uses: cachix/install-nix-action@v32
+      with:
+        extra_nix_config: |
+          experimental-features = nix-command flakes
+          accept-flake-config = true
           access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
 
     - name: Setup cachix
@@ -30,26 +82,21 @@ jobs:
         name: mrtnvgr
         authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
 
-    - name: Build custom packages
+    - name: Build package
       env:
         NIXPKGS_ALLOW_UNFREE: 1
       run: |
-        # shellcheck disable=SC2016
-        nix build --impure --keep-going --no-link --print-out-paths --expr '
-          let
-            flake = builtins.getFlake (toString ./.);
-            pkgs = flake.inputs.nixpkgs.legacyPackages.${builtins.currentSystem};
-            custom = import ./pkgs { inherit pkgs; };
-            cachable = x:
-              pkgs.lib.isDerivation x
-              && !(x.meta.broken or false)
-              && !(x.preferLocalBuild or false)
-              && (x.allowSubstitutes or true);
-          in
-          pkgs.linkFarmFromDrvs "ci-build-all" (builtins.filter cachable (builtins.attrValues custom))
-        '
+        nix build --impure --keep-going --no-link --print-out-paths \
+          ".#packages.x86_64-linux.${{ matrix.package }}"
 
+  trigger-iso:
+    name: Trigger ISO build
+    needs: build
+    if: success()
+    runs-on: ubuntu-latest
+
+    steps:
     - name: Trigger ISO build
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: gh workflow run build_iso.yml --ref main
+      run: gh workflow run build_iso.yml --ref main --repo "${{ github.repository }}"
