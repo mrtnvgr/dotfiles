@@ -1,6 +1,11 @@
 name: "update-custom-pkgs"
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - flake.lock
+      - pkgs/**
   workflow_dispatch:
 
 concurrency:
