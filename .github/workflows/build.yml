@@ -35,7 +35,7 @@ jobs:
         NIXPKGS_ALLOW_UNFREE: 1
       run: |
         # shellcheck disable=SC2016
-        nix build --impure --no-link --print-out-paths --expr '
+        nix build --impure --keep-going --no-link --print-out-paths --expr '
           let
             flake = builtins.getFlake (toString ./.);
             pkgs = flake.inputs.nixpkgs.legacyPackages.${builtins.currentSystem};
