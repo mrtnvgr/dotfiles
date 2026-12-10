@@ -21,8 +21,4 @@ in {
   };
 
   environment.systemPackages = [ pkgs.moodle-dl ];
-
-  modules.desktop = {
-    dev.java.enable = true;
-  };
 }
