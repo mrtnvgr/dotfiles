@@ -1,6 +1,6 @@
-From e7f7198b5414cb0bd6d55e822a27263be5feb3de Mon Sep 17 00:00:00 2001
+From bf0dc236835f87f2919da1d85cbb415b1d0ea000 Mon Sep 17 00:00:00 2001
 From: martyn <martynovegorOF@yandex.ru>
-Date: Tue, 3 Nov 2026 13:06:30 +0300
+Date: Sun, 13 Dec 2026 12:20:24 +0300
 Subject: [PATCH 2/2] Launchpad: use white for pressed notes in note and drum
  machine note mode
 
@@ -31,6 +31,3 @@ index cc1ecec..26d9d60 100644
          this.registerColorIndex (AbstractPlayView.COLOR_RECORD, LAUNCHPAD_COLOR_RED_HI);
          this.registerColorIndex (AbstractPlayView.COLOR_OFF, LAUNCHPAD_COLOR_BLACK);
  
--- 
-2.56.0
-

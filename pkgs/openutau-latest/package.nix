@@ -8,11 +8,11 @@
 
 let
   pname = "openutau-latest";
-  version = "0.1.576";
+  version = "0.1.577.16-alpha";
 
   src = fetchurl {
     url = "https://github.com/openutau/OpenUtau/releases/download/${version}/OpenUtau-linux-x64.AppImage";
-    hash = "sha256-Yxq6soO30AP6QyxFFWWAM6EXYHSAztz9vrVvxcprwxk=";
+    hash = "sha256-BcG2HXg5gBiq5mBIoKw/nySy2u2/7h+I6I/n3f0odfM=";
   };
 
   # This is the same extraction wrapType2 builds internally, so it costs no
@@ -47,8 +47,13 @@ appimageTools.wrapType2 {
     install -Dm644 ${desktopItem}/share/applications/${pname}.desktop $out/share/applications/${pname}.desktop
   '';
 
+  # Newer upstream releases are published as prereleases (for example
+  # 0.1.577.16-alpha), so nix-update has to be told to consider them.
   passthru.updateScript = nix-update-script {
-    extraArgs = [ "--flake" ];
+    extraArgs = [
+      "--flake"
+      "--version=unstable"
+    ];
   };
 
   meta = {

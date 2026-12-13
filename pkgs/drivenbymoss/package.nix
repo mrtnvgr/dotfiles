@@ -7,13 +7,13 @@
 }:
 maven.buildMavenPackage rec {
   pname = "drivenbymoss";
-  version = "26.6.5";
+  version = "26.7.2";
 
   src = fetchFromGitHub {
     owner = "git-moss";
     repo = "DrivenByMoss";
     tag = version;
-    hash = "sha256-Zpqr9JYfutiR1yxCgRKlIOaqrm4UQpmOn+STs0SgXyY=";
+    hash = "sha256-IGCls2O8kq/Kx68+rKk+cAtmtri5Ckorlg65BgZp778=";
   };
 
   # Local changes from github.com/mrtnvgr/drivenbymoss, rebased onto the
@@ -26,7 +26,7 @@ maven.buildMavenPackage rec {
   mvnJdk = jdk21;
   doCheck = false;
 
-  mvnHash = "sha256-C9Xuk4TXWxLiDh+1+TyeQSeehKDQMdAZaAEdiialcJo=";
+  mvnHash = "sha256-vXVYxHzjLtP/DLjBgKoQ5uTR4y3pBz6lWfvs2KP+bZ4=";
 
   installPhase = ''
     runHook preInstall

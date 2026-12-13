@@ -48,6 +48,10 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         NIXPKGS_ALLOW_UNFREE: 1
+        # Packages that are intentionally disabled (for example tone3000,
+        # which is blocked on an upstream CMake fix) still need to evaluate so
+        # their update scripts can run.
+        NIXPKGS_ALLOW_BROKEN: 1
       run: |
         failed=0
         failed_packages=()

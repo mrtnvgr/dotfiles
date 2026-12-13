@@ -1,6 +1,6 @@
-From aeee7860677170d8654402c086f0ca049c2a89c4 Mon Sep 17 00:00:00 2001
+From dd8dc2b76a3bcf431a22b143573609a994122ff6 Mon Sep 17 00:00:00 2001
 From: mrtnvgr <martynovegorOF@yandex.ru>
-Date: Tue, 27 Oct 2026 22:31:18 +0300
+Date: Sun, 13 Dec 2026 12:20:24 +0300
 Subject: [PATCH 1/2] DrumView: make selected pad highlight optional
 
 Add a "Highlight selected drum pad" setting. It is disabled by default, so drum views keep the pad's normal state color unless highlighting is explicitly enabled.
@@ -18,10 +18,10 @@ Add a "Highlight selected drum pad" setting. It is disabled by default, so drum 
  10 files changed, 52 insertions(+), 2 deletions(-)
 
 diff --git a/src/main/java/de/mossgrabers/controller/ableton/push/PushConfiguration.java b/src/main/java/de/mossgrabers/controller/ableton/push/PushConfiguration.java
-index c969c413..9ab77227 100755
+index 2f44858..7176d1e 100755
 --- a/src/main/java/de/mossgrabers/controller/ableton/push/PushConfiguration.java
 +++ b/src/main/java/de/mossgrabers/controller/ableton/push/PushConfiguration.java
-@@ -544,6 +544,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
+@@ -516,6 +516,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
          {
              this.activateAutoSelectDrumSetting (globalSettings);
              this.activateTurnOffEmptyDrumPadsSetting (globalSettings);
@@ -30,10 +30,10 @@ index c969c413..9ab77227 100755
  
          // ----------------------------------------------------------------
 diff --git a/src/main/java/de/mossgrabers/controller/akai/apc/APCConfiguration.java b/src/main/java/de/mossgrabers/controller/akai/apc/APCConfiguration.java
-index d06b1eab..79229739 100755
+index 4173bfa..5b96ca1 100755
 --- a/src/main/java/de/mossgrabers/controller/akai/apc/APCConfiguration.java
 +++ b/src/main/java/de/mossgrabers/controller/akai/apc/APCConfiguration.java
-@@ -94,7 +94,10 @@ public class APCConfiguration extends AbstractConfiguration
+@@ -95,7 +95,10 @@ public class APCConfiguration extends AbstractConfiguration
          // Drum Sequencer
  
          if (this.host.supports (Capability.HAS_DRUM_DEVICE))
@@ -45,10 +45,10 @@ index d06b1eab..79229739 100755
          // ----------------------------------------------------------------
          // Workflow
 diff --git a/src/main/java/de/mossgrabers/controller/akai/fire/FireConfiguration.java b/src/main/java/de/mossgrabers/controller/akai/fire/FireConfiguration.java
-index 21afe897..8d9a6769 100644
+index ca9c95f..8f34aae 100644
 --- a/src/main/java/de/mossgrabers/controller/akai/fire/FireConfiguration.java
 +++ b/src/main/java/de/mossgrabers/controller/akai/fire/FireConfiguration.java
-@@ -112,7 +112,10 @@ public class FireConfiguration extends AbstractConfiguration
+@@ -114,7 +114,10 @@ public class FireConfiguration extends AbstractConfiguration
          // Drum Sequencer
  
          if (this.host.supports (Capability.HAS_DRUM_DEVICE))
@@ -60,10 +60,10 @@ index 21afe897..8d9a6769 100644
  
          // ----------------------------------------------------------------
 diff --git a/src/main/java/de/mossgrabers/controller/ni/maschine/jam/MaschineJamConfiguration.java b/src/main/java/de/mossgrabers/controller/ni/maschine/jam/MaschineJamConfiguration.java
-index 7fa8e8bb..365c903f 100644
+index c85cf72..3d777c0 100644
 --- a/src/main/java/de/mossgrabers/controller/ni/maschine/jam/MaschineJamConfiguration.java
 +++ b/src/main/java/de/mossgrabers/controller/ni/maschine/jam/MaschineJamConfiguration.java
-@@ -111,7 +111,10 @@ public class MaschineJamConfiguration extends AbstractConfiguration
+@@ -112,7 +112,10 @@ public class MaschineJamConfiguration extends AbstractConfiguration
          // Drum Sequencer
  
          if (this.host.supports (Capability.HAS_DRUM_DEVICE))
@@ -75,10 +75,10 @@ index 7fa8e8bb..365c903f 100644
          // ----------------------------------------------------------------
          // Session
 diff --git a/src/main/java/de/mossgrabers/controller/novation/launchpad/LaunchpadConfiguration.java b/src/main/java/de/mossgrabers/controller/novation/launchpad/LaunchpadConfiguration.java
-index 7e658dc7..f57878ea 100755
+index 2a403d3..05da7dd 100755
 --- a/src/main/java/de/mossgrabers/controller/novation/launchpad/LaunchpadConfiguration.java
 +++ b/src/main/java/de/mossgrabers/controller/novation/launchpad/LaunchpadConfiguration.java
-@@ -123,6 +123,7 @@ public class LaunchpadConfiguration extends AbstractConfiguration
+@@ -116,6 +116,7 @@ public class LaunchpadConfiguration extends AbstractConfiguration
  
          this.activateAutoSelectDrumSetting (globalSettings);
          this.activateTurnOffEmptyDrumPadsSetting (globalSettings);
@@ -87,10 +87,10 @@ index 7e658dc7..f57878ea 100755
          // ----------------------------------------------------------------
          // Workflow
 diff --git a/src/main/java/de/mossgrabers/controller/oxi/one/OxiOneConfiguration.java b/src/main/java/de/mossgrabers/controller/oxi/one/OxiOneConfiguration.java
-index a0e81629..1b6ee113 100644
+index 5ebdf43..3c01c43 100644
 --- a/src/main/java/de/mossgrabers/controller/oxi/one/OxiOneConfiguration.java
 +++ b/src/main/java/de/mossgrabers/controller/oxi/one/OxiOneConfiguration.java
-@@ -142,7 +142,10 @@ public class OxiOneConfiguration extends AbstractConfiguration
+@@ -144,7 +144,10 @@ public class OxiOneConfiguration extends AbstractConfiguration
          // Drum Sequencer
  
          if (this.host.supports (Capability.HAS_DRUM_DEVICE))
@@ -102,7 +102,7 @@ index a0e81629..1b6ee113 100644
          // ----------------------------------------------------------------
          // Workflow
 diff --git a/src/main/java/de/mossgrabers/framework/configuration/AbstractConfiguration.java b/src/main/java/de/mossgrabers/framework/configuration/AbstractConfiguration.java
-index c32e1e49..e0b0e4e6 100755
+index a8556a5..fa3a265 100755
 --- a/src/main/java/de/mossgrabers/framework/configuration/AbstractConfiguration.java
 +++ b/src/main/java/de/mossgrabers/framework/configuration/AbstractConfiguration.java
 @@ -147,6 +147,8 @@ public abstract class AbstractConfiguration implements Configuration
@@ -114,15 +114,15 @@ index c32e1e49..e0b0e4e6 100755
  
      // Implementation IDs start at 100
      protected static final int       NEXT_SETTING_ID                 = 100;
-@@ -430,6 +432,7 @@ public abstract class AbstractConfiguration implements Configuration
-     private boolean                                   autoSelectDrum                      = false;
-     private int                                       actionForRecArmedPad                = 0;
-     private boolean                                   turnOffEmptyDrumPads                = false;
-+    private boolean                                   showSelectedDrumPad                 = false;
+@@ -455,6 +457,7 @@ public abstract class AbstractConfiguration implements Configuration
+     private boolean                                   autoSelectDrum                             = false;
+     private int                                       actionForRecArmedPad                       = 0;
+     private boolean                                   turnOffEmptyDrumPads                       = false;
++    private boolean                                   showSelectedDrumPad                           = false;
      private boolean                                   turnOffScalePads;
-     private final int []                              footswitch                          = new int [NUMBER_OF_FOOTSWITCHES];
-     private int                                       knobSpeedDefault                    = 0;
-@@ -788,6 +791,14 @@ public abstract class AbstractConfiguration implements Configuration
+     private final int []                              footswitch                                 = new int [NUMBER_OF_FOOTSWITCHES];
+     private int                                       knobSpeedDefault                           = 0;
+@@ -821,6 +824,14 @@ public abstract class AbstractConfiguration implements Configuration
      }
  
  
@@ -137,7 +137,7 @@ index c32e1e49..e0b0e4e6 100755
      /** {@inheritDoc} */
      @Override
      public boolean isTurnOffScalePads ()
-@@ -1386,6 +1397,23 @@ public abstract class AbstractConfiguration implements Configuration
+@@ -1443,6 +1454,23 @@ public abstract class AbstractConfiguration implements Configuration
      }
  
  
@@ -162,7 +162,7 @@ index c32e1e49..e0b0e4e6 100755
       * Activate the turn scale pads setting.
       *
 diff --git a/src/main/java/de/mossgrabers/framework/configuration/Configuration.java b/src/main/java/de/mossgrabers/framework/configuration/Configuration.java
-index 1ed5a4b1..4e11ba33 100755
+index 43b15d7..f54b3e3 100755
 --- a/src/main/java/de/mossgrabers/framework/configuration/Configuration.java
 +++ b/src/main/java/de/mossgrabers/framework/configuration/Configuration.java
 @@ -261,6 +261,14 @@ public interface Configuration
@@ -181,7 +181,7 @@ index 1ed5a4b1..4e11ba33 100755
       * Turn off the LEDs of pads which represent notes in the scale?
       *
 diff --git a/src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java b/src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java
-index ce8154ab..b77c1e76 100755
+index ce8154a..b77c1e7 100755
 --- a/src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java
 +++ b/src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java
 @@ -188,7 +188,7 @@ public abstract class AbstractDrum64View<S extends IControlSurface<C>, C extends
@@ -194,7 +194,7 @@ index ce8154ab..b77c1e76 100755
  
          // Exists and active?
 diff --git a/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java b/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java
-index e92ff206..1fd9596c 100755
+index e92ff20..1fd9596 100755
 --- a/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java
 +++ b/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java
 @@ -498,7 +498,7 @@ public abstract class AbstractDrumView<S extends IControlSurface<C>, C extends C
