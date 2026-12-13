@@ -11,8 +11,8 @@ pkgs.plugdata.overrideAttrs (prev: {
   src = pkgs.fetchFromGitHub {
     owner = "plugdata-team";
     repo = "plugdata";
-    rev = "75bb56069d5c32d13d4e1a761b15aa00d3557496";
-    hash = "sha256-wPY6NMsIpu1qnJOvXR3j3GnoOgnwuG6kx0mTyvdPHYw=";
+    rev = "367ee698398b0c2319c8ba91ff79f59254465576";
+    hash = "sha256-3PEGvblO4aE0hUjwvaus3qlpiHhRg7vXtZHf49FkEbc=";
     fetchSubmodules = true;
   };
 
