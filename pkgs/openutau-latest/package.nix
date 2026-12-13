@@ -8,11 +8,11 @@
 
 let
   pname = "openutau-latest";
-  version = "0.1.577.16-alpha";
+  version = "0.1.577.17-alpha";
 
   src = fetchurl {
     url = "https://github.com/openutau/OpenUtau/releases/download/${version}/OpenUtau-linux-x64.AppImage";
-    hash = "sha256-BcG2HXg5gBiq5mBIoKw/nySy2u2/7h+I6I/n3f0odfM=";
+    hash = "sha256-AH4sNhz1Qs71xj4H3Kt4JDSnxof/4t9NPGQ/tUr4Uog=";
   };
 
   # This is the same extraction wrapType2 builds internally, so it costs no
