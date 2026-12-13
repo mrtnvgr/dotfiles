@@ -4,6 +4,7 @@
   # TODO: this solution is not universal, use screen ids? globs? ask user to provide names?
   laptop = "eDP-1";
   hdmi = "HDMI-A-1";
+  dp = "DP-1";
 
   reloadWaybar = "${config.systemd.package}/bin/systemctl --user restart waybar";
 
@@ -21,6 +22,11 @@ in {
       (mkProfile "docked" [
         { criteria = laptop; status = "disable"; }
         { criteria = hdmi; }
+      ])
+
+      (mkProfile "docked-2" [
+        { criteria = laptop; status = "disable"; }
+        { criteria = dp; }
       ])
 
       (mkProfile "undocked" [
