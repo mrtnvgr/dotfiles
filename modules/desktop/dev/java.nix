@@ -6,6 +6,8 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    programs.java.enable = true;
+
     home-manager.users.${user} = {
       programs.nixvim.plugins.lsp.servers.jdtls.enable = true;
     };
