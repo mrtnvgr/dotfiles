@@ -170,6 +170,17 @@ stdenv.mkDerivation (finalAttrs: {
     # workaround jc303 uses.
     NIX_CFLAGS_COMPILE = "-ffat-lto-objects";
 
+    # The LV2 manifest helper dlopens the freshly linked plugin, whose JUCE
+    # initialisation pulls in fontconfig. Without a config file it aborts
+    # before the manifest is generated.
+    FONTCONFIG_FILE = "${fontconfig.out}/etc/fonts/fonts.conf";
+    FONTCONFIG_PATH = "${fontconfig.out}/etc/fonts";
+
+    # JUCE loads libcurl (and X11/JACK) with dlopen at runtime. The LV2
+    # manifest helper runs before fixupPhase adds the final rpath, so make the
+    # runtime libraries visible during the build as well.
+    LD_LIBRARY_PATH = lib.makeLibraryPath runtimeDependencies;
+
     # Publishable OAuth client id baked into the official Linux release binary.
     # It is a public client id (not a secret) and the plugin needs it for
     # TONE3000 sign-in; the CMake build reads it from the environment.
@@ -249,6 +260,8 @@ stdenv.mkDerivation (finalAttrs: {
       "--version=unstable"
     ];
   };
+
+  passthru.chonky = true;
 
   meta = {
     description = "Audio plugin that loads Neural Amp Modeler captures and impulse responses from TONE3000";
