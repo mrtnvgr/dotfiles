@@ -5,6 +5,7 @@
   fetchurl,
   cmake,
   pkg-config,
+  git,
   writableTmpDirAsHomeHook,
   copyDesktopItems,
   makeDesktopItem,
@@ -40,8 +41,8 @@ let
   juce = fetchFromGitHub {
     owner = "juce-framework";
     repo = "JUCE";
-    tag = "9.0.3";
-    hash = "sha256-eB5HvUiKXRAp53EApiX0jGNhXVtt83zD9TaNOhdQIjc=";
+    tag = "9.0.7";
+    hash = "sha256-0X8nP5T048zvleTWAK4jLvH5rDMYfIUE3q4BZuEyHy4=";
   };
 
   googletest = fetchFromGitHub {
@@ -86,19 +87,20 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "tone3000";
-  version = "0.0.12";
+  version = "0.0.14-beta";
 
   src = fetchFromGitHub {
     owner = "tone-3000";
     repo = "tone3000-plugin";
     tag = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-eqytMDN727rAUFCWkr1eSYpPwTdjtgPKpl1iusL/oWs=";
+    hash = "sha256-MhmEEZP4quXnRf/SIwNpASwJyX5vs7kaSZEftKTKges=";
   };
 
   nativeBuildInputs = [
     cmake
     pkg-config
+    git
     writableTmpDirAsHomeHook
     copyDesktopItems
     patchelf
@@ -132,13 +134,6 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail \
         'return juce::File("/usr/share/TONE3000/Presets/Factory");' \
         'return juce::File("${placeholder "out"}/share/TONE3000/Presets/Factory");'
-
-    # Visual Studio source grouping only; it rejects the clap-juce-extensions
-    # sources that live outside the project tree.
-    substituteInPlace plugin/CMakeLists.txt \
-      --replace-fail \
-        'source_group(TREE ''${CMAKE_CURRENT_SOURCE_DIR}/..)' \
-        '# source_group(TREE ...) omitted: JUCE sources are supplied out-of-tree'
   '';
 
   cmakeFlags = [
@@ -149,9 +144,8 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   # The root CMakeLists applies configure-time source patches to the copy of
-  # JUCE under libs/juce, so it has to live inside the project tree. Fetching
-  # it there (instead of pointing FETCHCONTENT at the read-only store path)
-  # also keeps source_group()/Visual Studio happy.
+  # JUCE under libs/juce, so it has to live inside the project tree and be
+  # writable.
   preConfigure = ''
     cp -r ${juce} libs/juce
     chmod -R u+w libs/juce
@@ -247,8 +241,13 @@ stdenv.mkDerivation (finalAttrs: {
     })
   ];
 
+  # Upstream currently publishes new features as prereleases (for example
+  # 0.0.14-beta), so nix-update has to be told to consider them.
   passthru.updateScript = nix-update-script {
-    extraArgs = [ "--flake" ];
+    extraArgs = [
+      "--flake"
+      "--version=unstable"
+    ];
   };
 
   meta = {
@@ -258,11 +257,5 @@ stdenv.mkDerivation (finalAttrs: {
     sourceProvenance = with lib.sourceTypes; [ fromSource ];
     platforms = lib.platforms.linux;
     mainProgram = "TONE3000";
-    # The vendored NeuralAmpModelerCore calls
-    # `source_group(NAM ${CMAKE_CURRENT_SOURCE_DIR} FILES ...)`, which current
-    # CMake rejects with "source_group given unknown argument". Skip it in CI
-    # (the package is disabled in the audio plugins module) until upstream
-    # fixes that call.
-    broken = true;
   };
 })
