@@ -11,4 +11,12 @@
 # `YABRIDGE_DEBUG_LEVEL=2+editor` logs every window whose style is changed.
 basePkgs.yabridge.overrideAttrs (old: {
   patches = (old.patches or [ ]) ++ [ ./yabridge-popup-menu-fix.patch ];
+
+  # yabridge is tracked in nixpkgs and updated through flake.lock. Its
+  # inherited update script points at the nixpkgs source tree, which
+  # nix-update rejects when run against this flake. Disable it so CI does not
+  # try to update the package from the wrong repository.
+  passthru = (old.passthru or { }) // {
+    updateScript = null;
+  };
 })
