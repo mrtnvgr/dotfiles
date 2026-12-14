@@ -16,8 +16,6 @@ in {
 
       parallel
 
-      android-file-transfer
-
       # my custom scripts
       flac2opus
 
