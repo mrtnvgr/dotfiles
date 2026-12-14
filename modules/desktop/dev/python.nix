@@ -1,7 +1,6 @@
 { pkgs, lib, config, user, ... }: let
   defaultPackages = ps: with ps; [
     requests
-    datetime
     beautifulsoup4
     pillow
     gitpython
