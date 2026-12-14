@@ -24,7 +24,7 @@ in {
 
   environment.systemPackages = lib.mkIf cfg.enable (with pkgs; [
     # Viewers
-    feh mpv
+    mpv imv
 
     # Audio codecs
     flac lame
