@@ -9,17 +9,17 @@
       min-height: 0;
       margin: 0;
       padding: 0;
-      background-color: transparent;
 
       font-family: "${cfg.theme.font.name}", sans-serif;
       font-size: 13px;
     }
 
-    window>box, tooltip {
-      background-color: {{ background }}
+    window#waybar {
+      background-color: transparent;
     }
 
-    window>box {
+    window#waybar > box {
+      background-color: {{ background }};
       color: {{ text }};
       border: 2px solid {{ accent }};
       margin: 8px 10px 0;
@@ -30,6 +30,7 @@
     }
 
     #workspaces button {
+      background-color: transparent;
       border: 2px solid transparent;
       padding: 2px 3px;
       margin: 4px 2px;
@@ -99,6 +100,7 @@
     }
 
     tooltip {
+      background-color: {{ background }};
       border: 2px solid {{ blue }};
     }
 
@@ -106,18 +108,35 @@
       color: {{ text }};
     }
 
+    /* Tray/app context menus (GTK popups) */
+    menu {
+      background-color: {{ background }};
+      color: {{ text }};
+      border: 2px solid {{ accent }};
+      padding: 4px;
+    }
+
+    menu menuitem {
+      padding: 4px 8px;
+    }
+
+    menu menuitem:hover {
+      background-color: {{ gray }};
+    }
+
+    menu separator {
+      background-color: {{ gray2 }};
+      min-height: 1px;
+    }
+
+    /* Modules */
     #battery,
     #clock,
     #backlight,
     #wireplumber,
     #tray {
-      border-radius: 2px;
-      padding: 0px 8px;
+      padding: 0 8px;
       margin: 4px;
-
-      padding-left: 8px;
-      padding-right: 8px;
-
       font-weight: bold;
     }
 
@@ -159,16 +178,16 @@
     layer = "top";
 
     modules-left = [ "hyprland/workspaces" ];
-    modules-center = [ ];
-    modules-right = [ "tray" "wireplumber" "backlight" "battery" "clock" ];
+    modules-center = [ "tray" ];
+    modules-right = [ "wireplumber" "backlight" "battery" "clock" ];
 
     "hyprland/workspaces" = {
       persistent-workspaces."*" = [ 1 2 3 4 5 6 7 8 ];
     };
 
     tray = {
-      icon-size = 12;
-      spacing = 5;
+      icon-size = 16;
+      spacing = 10;
     };
 
     wireplumber = {
