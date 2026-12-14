@@ -1,13 +1,10 @@
-{ lib, ... }:
-let
-  inherit (lib) mkEnableOption;
-in {
+{ lib, ... }: {
   options.modules.server = {
-    enable = mkEnableOption "server profile";
+    enable = lib.mkEnableOption "server profile";
   };
 
   imports = [
     ./bloat.nix
-	./fail2ban.nix
+    ./fail2ban.nix
   ];
 }

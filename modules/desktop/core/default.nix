@@ -15,6 +15,7 @@
     ./explorer.nix
     ./cursors.nix
     ./delta.nix
+    ./fat.nix
 
     ./oxidec.nix
 
