@@ -24,6 +24,7 @@
     ./wm
     ./term.nix
     ./bar.nix
+    ./mako.nix
     ./launcher
     ./browser.nix
   ];
