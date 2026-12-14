@@ -15,8 +15,8 @@ in {
     enable = true;
 
     plugins = with pkgs.obs-studio-plugins; [
-      wlrobs
       obs-backgroundremoval
+      # TODO: https://github.com/obsproject/obs-studio/pull/6207
       obs-pipewire-audio-capture
       obs-vaapi
     ];
