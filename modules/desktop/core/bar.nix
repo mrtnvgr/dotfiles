@@ -193,7 +193,7 @@
     wireplumber = {
       format = "{icon} {volume}%";
       format-muted = "󰝟 {volume}%";
-      on-click = "amixer -q sset Master toggle";
+      on-click = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
       format-icons = [ "" "" "" ];
       max-volume = 300;
     };

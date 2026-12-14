@@ -1,4 +1,4 @@
-{ pkgs, lib, config, user, ... }: {
+{ lib, config, user, ... }: {
   config = lib.mkIf config.modules.desktop.enable {
     security.rtkit.enable = true;
 
@@ -11,7 +11,6 @@
       pulse.enable = true;
     };
 
-    environment.systemPackages = with pkgs; [ alsa-utils ];
     users.users.${user}.extraGroups = [ "audio" ];
   };
 }
