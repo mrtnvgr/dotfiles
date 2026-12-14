@@ -3,9 +3,6 @@
   # TODO: NOT UNIVERSAL, MOVE TO NIXIE
 in {
   config = lib.mkIf cfg.enable {
-    # Keeps the foreground app prioritized and lowers CFS latency.
-    services.system76-scheduler.enable = true;
-
     services.tlp = {
       enable = true;
       settings = {
