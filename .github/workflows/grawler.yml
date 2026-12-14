@@ -16,7 +16,7 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
-    - run: wget https://github.com/mrtnvgr/grawler/releases/latest/download/grawler
-    - run: chmod +x grawler; ./grawler check
+    - run: cargo install grawler
+    - run: grawler check
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
