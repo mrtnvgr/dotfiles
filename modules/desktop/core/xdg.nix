@@ -3,7 +3,7 @@
     xdg.portal.enable = true;
 
     xdg.mime.defaultApplications = {
-      "application/pdf" = "firefox.desktop";
+      "application/pdf" = "com.google.Chrome.desktop";
     };
 
     home-manager.users.${user} = {
