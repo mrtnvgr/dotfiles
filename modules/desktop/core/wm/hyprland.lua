@@ -180,15 +180,6 @@ hl.window_rule({
     no_focus = true,
 })
 
--- XWayland gtk file picker fix
-hl.window_rule({
-    match = {
-        class = "^Xdg-desktop-portal-gtk$",
-        xwayland = true,
-    },
-    decorate = false,
-})
-
 hl.window_rule({
     match = { class = "AmneziaVPN", },
     center = true,
