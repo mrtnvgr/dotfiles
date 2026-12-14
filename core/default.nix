@@ -3,7 +3,6 @@
     ./bootloader.nix
     ./nix.nix
     ./packages.nix
-    ./fat.nix
     ./overlays.nix
     ./bcache.nix
     ./home-manager.nix
