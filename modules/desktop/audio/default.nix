@@ -1,7 +1,6 @@
 { lib, ... }: {
   imports = [
     ./plugins
-    ./rt.nix
   ];
 
   options.modules.desktop.paths.samples = lib.mkOption {

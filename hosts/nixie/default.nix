@@ -25,8 +25,6 @@
     # apps.calibre.enable = true;
     apps.openutau.enable = true;
 
-    audio.rt.enable = true;
-
     daws.bitwig = {
       enable = true;
       themer.enable = false; # half-broken :/
