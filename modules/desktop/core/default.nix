@@ -5,6 +5,7 @@
     ./firmware.nix
     ./graphics.nix
     ./sound.nix
+    ./sysctl.nix
     ./multimedia.nix
     ./fonts.nix
     ./gtk.nix
