@@ -7,7 +7,7 @@ in {
 
     oxidec.files.".config/foot/foot.ini".text = ''
       [main]
-      font=${theme.font.name}:size=13
+      font=${theme.font.name}:size=14
       pad=10x10
       term=xterm-256color
 
