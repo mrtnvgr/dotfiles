@@ -21,10 +21,8 @@ in {
       # extraCompatPackages = [ pkgs.proton-ge-bin ];
     };
 
-    programs.gamescope = {
-      enable = true;
-      capSysNice = true;
-    };
+    # NOTE: gamescope.capSysNice -> fail in steam
+    programs.gamescope.enable = true;
 
     programs.gamemode = {
       enable = true;
