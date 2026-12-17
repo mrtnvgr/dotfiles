@@ -1,28 +1,11 @@
-{
-  inputs,
-  config,
-  lib,
-  user,
-  pkgs,
-  ...
-}:
-let
-  inherit (lib) mkIf mkEnableOption;
+{ config, lib, ... }: let
   cfg = config.modules.desktop.audio.rt;
-in
-{
+in {
   options.modules.desktop.audio.rt = {
-    enable = mkEnableOption "tweaks for real-time audio";
+    enable = lib.mkEnableOption "tweaks for real-time audio";
   };
 
-  imports = [
-    inputs.nix-gaming.nixosModules.pipewireLowLatency
-  ];
-
-  config = mkIf cfg.enable {
-    # Provided by nix-gaming modules
-    # services.pipewire.lowLatency.enable = true;
-
+  config = lib.mkIf cfg.enable {
     # powerManagement.cpuFreqGovernor = "performance";
     boot.kernel.sysctl."vm.swappiness" = 10;
 
@@ -55,14 +38,6 @@ in
         item = "nofile";
         type = "hard";
         value = "99999";
-      }
-
-      # note: workaround for fufexan/nix-gaming#173
-      {
-        domain = user;
-        item = "nice";
-        type = "hard";
-        value = "-20";
       }
     ];
 

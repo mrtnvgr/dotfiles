@@ -1,4 +1,4 @@
-{ inputs, config, pkgs, lib, user, ... }: let
+{ config, pkgs, lib, user, ... }: let
   cfg = config.modules.desktop.audio.plugins.wine;
 
   inherit (lib) types;
@@ -161,5 +161,18 @@ in {
     networking.extraHosts = lib.concatLines (
       lib.concatMap (bottle: bottle.hosts) (lib.attrValues cfg.bottles)
     );
+
+    # Wine checks RLIMIT_NICE at startup and refuses to use setpriority safely
+    # when it is <= 20 ("wine: RLIMIT_NICE is <= 20, unable to use setpriority
+    # safely"), which affects Windows plugins running through yabridge.
+    # See fufexan/nix-gaming#173.
+    security.pam.loginLimits = [
+      {
+        domain = user;
+        item = "nice";
+        type = "hard";
+        value = "-20";
+      }
+    ];
   };
 }
