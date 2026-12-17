@@ -21,16 +21,16 @@ in {
     settings = [
       (mkProfile "docked" [
         { criteria = laptop; status = "disable"; }
-        { criteria = hdmi; }
+        { criteria = hdmi; status = "enable"; }
       ])
 
       (mkProfile "docked-2" [
         { criteria = laptop; status = "disable"; }
-        { criteria = dp; }
+        { criteria = dp; status = "enable"; }
       ])
 
       (mkProfile "undocked" [
-        { criteria = laptop; }
+        { criteria = laptop; status = "enable"; }
       ])
     ];
   };
