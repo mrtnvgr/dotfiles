@@ -35,6 +35,8 @@
     audio.plugins.native.enable = true;
 
     audio.plugins.wine.enable = true;
+
+    games.steam.enable = true;
   };
 
   services.getty.autologinUser = user;

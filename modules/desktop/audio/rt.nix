@@ -17,13 +17,11 @@ in
 
   imports = [
     inputs.nix-gaming.nixosModules.pipewireLowLatency
-    inputs.nix-gaming.nixosModules.platformOptimizations
   ];
 
   config = mkIf cfg.enable {
     # Provided by nix-gaming modules
     # services.pipewire.lowLatency.enable = true;
-    # programs.steam.platformOptimizations.enable = true;
 
     # powerManagement.cpuFreqGovernor = "performance";
     boot.kernel.sysctl."vm.swappiness" = 10;
