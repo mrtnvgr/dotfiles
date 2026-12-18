@@ -22,6 +22,8 @@ in {
       wl-clipboard
 
       brightnessctl
+
+      libnotify
     ];
   };
 }
