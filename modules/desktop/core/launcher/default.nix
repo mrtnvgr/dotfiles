@@ -2,32 +2,44 @@
   cfg = config.modules.desktop;
 in {
   home-manager.users.${user} = lib.mkIf cfg.enable {
-    home.packages = [ pkgs.rofi ];
+    home.packages = [ pkgs.tofi ];
 
-    oxidec.files.".config/rofi/colors.rasi".text = /* css */ ''
-      * {
-        pink: {{ pink }};
-        mauve: {{ purple }};
-        red: {{ red }};
-        peach: {{ orange }};
-        yellow: {{ yellow }};
-        green: {{ green }};
-        teal: {{ teal }};
-        blue: {{ blue }};
-        text: {{ text }};
-        subtext1: {{ gray8 }};
-        subtext0: {{ gray7 }};
-        overlay2: {{ gray6 }};
-        overlay1: {{ gray5 }};
-        overlay0: {{ gray4 }};
-        surface2: {{ gray3 }};
-        surface1: {{ gray2 }};
-        surface0: {{ gray }};
-        base: {{ background }};
-        crust: {{ shadow }};
-      }
+    oxidec.files.".config/tofi/config".text = /* ini */ ''
+      font = "${cfg.theme.font.name}"
+      font-size = 14
+
+      prompt-text = ""
+      prompt-color = {{ accent }}
+
+      background-color = {{ background }}
+      text-color = {{ text }}
+      input-color = {{ text }}
+      text-cursor = true
+      text-cursor-style = block
+      text-cursor-color = {{ text }}
+      text-cursor-background = {{ background }}
+      default-result-color = {{ text }}
+      selection-color = {{ accent }}
+      selection-match-color = {{ accent }}
+      selection-background = #00000000
+
+      outline-width = 0
+      border-width = 2
+      border-color = {{ accent }}
+      corner-radius = 0
+
+      width = 560
+      height = 247
+      padding-top = 10
+      padding-bottom = 10
+      padding-left = 12
+      padding-right = 12
+      num-results = 8
+      result-spacing = 2
+      anchor = center
+
+      fuzzy-match = true
+      require-match = false
     '';
-
-    home.file.".config/rofi/config.rasi".source = ./config.rasi;
   };
 }
