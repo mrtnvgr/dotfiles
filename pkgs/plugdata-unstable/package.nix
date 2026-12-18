@@ -6,13 +6,13 @@
 # "unstable"/nightly packages from. The base derivation is still taken from
 # nixpkgs, so packaging fixes and runtime dependencies are inherited.
 pkgs.plugdata.overrideAttrs (prev: {
-  version = "0.9.4-test1-unstable-2026-12-13";
+  version = "0.9.4-test2-unstable-2026-12-17";
 
   src = pkgs.fetchFromGitHub {
     owner = "plugdata-team";
     repo = "plugdata";
-    rev = "b41e74d2f289ba60398d2a28c8a8c5a94704e5ee";
-    hash = "sha256-11swHYoT1Nv6F70qUAfpNZDqNlLiW1WGPsayRTAgi9s=";
+    rev = "8f1f44074f5030c784f9985c928d41d3802ceb28";
+    hash = "sha256-lN2eLSc6sDVrkr+fgwTOMKzgbrOo7kx7zfDuoXMGz0c=";
     fetchSubmodules = true;
   };
 
