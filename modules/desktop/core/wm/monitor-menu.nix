@@ -14,11 +14,24 @@
     text = /* bash */ ''
       monitors=$(hyprctl monitors all -j)
 
-      monitor_list=$(jq -r '.[].name' <<<"$monitors")
+      monitor_entries=$(jq -r '
+        def clean_vendor: sub(" (Corporation|Corp\\.?|Inc\\.?|Incorporated|Ltd\\.?|Limited|LLC|GmbH|Co\\.,? ?Ltd\\.?)$"; ""; "i");
+        .[]
+        | ((.make // "" | clean_vendor) + " " + (.model // "") | gsub("^ +| +$"; "")) as $label
+        | "\($label) (\(if .disabled then "✖" else "✔" end))\t\(.name)"
+      ' <<<"$monitors")
+      monitor_list=$(cut -f1 <<<"$monitor_entries")
 
       choice=$(printf '%s\n' "$monitor_list" | tofi --require-match=true) || exit 0
       [ -n "$choice" ] || exit 0
-      name="$choice"
+      name=
+      while IFS=$'\t' read -r label monitor_name; do
+        if [ "$label" = "$choice" ]; then
+          name="$monitor_name"
+          break
+        fi
+      done <<<"$monitor_entries"
+      [ -n "$name" ] || exit 0
 
       monitor=$(jq -c --arg name "$name" '.[] | select(.name == $name)' <<<"$monitors")
       disabled=$(jq -r '.disabled' <<<"$monitor")
