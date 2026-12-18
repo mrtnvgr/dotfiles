@@ -211,12 +211,48 @@ hl.on("monitor.added", park_monitor)
 hl.on("hyprland.start", setup_startup_workspaces)
 hl.on("config.reloaded", reconcile_monitor_workspaces)
 
+-- Move the cursor to the center of the next enabled monitor, wrapping around.
+local function cycle_cursor_monitor()
+    local monitors = {}
+    for _, monitor in ipairs(hl.get_monitors()) do
+        if is_real_monitor(monitor) then
+            monitors[#monitors + 1] = monitor
+        end
+    end
+    if #monitors < 2 then
+        return
+    end
+
+    table.sort(monitors, function(a, b)
+        if a.x ~= b.x then
+            return a.x < b.x
+        end
+        return a.y < b.y
+    end)
+
+    local current = hl.get_monitor_at_cursor()
+    local next_index = 1
+    for i, monitor in ipairs(monitors) do
+        if current ~= nil and monitor.id == current.id then
+            next_index = (i % #monitors) + 1
+            break
+        end
+    end
+
+    local target = monitors[next_index]
+    local scale = target.scale or 1
+    hl.dispatch(hl.dsp.cursor.move({
+        x = target.x + math.floor(target.width / scale / 2),
+        y = target.y + math.floor(target.height / scale / 2),
+    }))
+end
+
 hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("foot"))
 hl.bind("SUPER + SHIFT + F",      hl.dsp.exec_cmd(os.getenv("BROWSER")))
 hl.bind("SUPER + SHIFT + E",      hl.dsp.exec_cmd("foot nvim")) -- E stands for editor
 hl.bind("SUPER + O", hl.dsp.exec_cmd("tofi-run | xargs -r setsid -f"))
 
-hl.bind("SUPER + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
+hl.bind("SUPER + Tab", cycle_cursor_monitor)
 
 hl.bind("SUPER + L", hl.dsp.exec_cmd("lock"))
 
