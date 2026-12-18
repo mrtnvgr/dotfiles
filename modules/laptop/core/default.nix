@@ -7,6 +7,5 @@
 
   imports = [
     ./powersave.nix
-    ./kanshi.nix # monitor manager
   ];
 }
