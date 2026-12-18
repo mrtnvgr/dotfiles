@@ -80,7 +80,7 @@ hl.config({
 hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("foot"))
 hl.bind("SUPER + SHIFT + F",      hl.dsp.exec_cmd(os.getenv("BROWSER")))
 hl.bind("SUPER + SHIFT + E",      hl.dsp.exec_cmd("foot nvim")) -- E stands for editor
-hl.bind("SUPER + O", hl.dsp.exec_cmd("rofi -show run"))
+hl.bind("SUPER + O", hl.dsp.exec_cmd("tofi-run | xargs -r setsid -f"))
 
 hl.bind("SUPER + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
 
