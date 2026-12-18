@@ -4,6 +4,7 @@ in {
   imports = [
     ./polkit.nix
     ./monitor-menu.nix
+    ./system-menu.nix
   ];
 
   config = lib.mkIf cfg.enable {

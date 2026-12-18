@@ -85,17 +85,50 @@ local function is_valid_workspace(id)
     return type(id) == "number" and id >= 1 and id <= WORKSPACE_COUNT
 end
 
+-- Hidden empty workspace used to leave a monitor blank when its workspace is
+-- moved to another monitor. Each monitor gets its own so multiple monitors can
+-- be parked at the same time.
+local PARKING_PREFIX = "parking-"
+
+local function parking_workspace_selector(monitor)
+    return "name:" .. PARKING_PREFIX .. monitor.name
+end
+
+local function is_parking_workspace(workspace)
+    return workspace ~= nil
+        and workspace.name ~= nil
+        and workspace.name:sub(1, #PARKING_PREFIX) == PARKING_PREFIX
+end
+
 -- Focus a workspace on the monitor under the cursor. If it is displayed on
--- another monitor, Hyprland swaps the two monitors' active workspaces.
+-- another monitor, park that monitor on its hidden workspace first so the two
+-- active workspaces are not swapped.
 local function focus_workspace_on_cursor_monitor(workspace)
     local cursor_monitor = hl.get_monitor_at_cursor() or hl.get_active_monitor()
     if cursor_monitor == nil then
         return
     end
 
+    local source_monitor = nil
+    for _, monitor in ipairs(hl.get_monitors()) do
+        if monitor.id ~= cursor_monitor.id
+            and monitor.active_workspace ~= nil
+            and monitor.active_workspace.id == workspace then
+            source_monitor = monitor
+            break
+        end
+    end
+
     local active_monitor = hl.get_active_monitor()
     if active_monitor == nil or active_monitor.id ~= cursor_monitor.id then
         hl.dispatch(hl.dsp.focus({ monitor = cursor_monitor.name }))
+    end
+
+    if source_monitor ~= nil then
+        local current_source = hl.get_monitor(source_monitor.name)
+        if current_source ~= nil then
+            current_source:set_workspace(parking_workspace_selector(current_source))
+        end
     end
 
     hl.dispatch(hl.dsp.focus({
@@ -118,13 +151,15 @@ local function show_existing_workspace_on_monitor(monitor)
     end
 
     local active = current.active_workspace
-    if active ~= nil and is_valid_workspace(active.id) then
+    if active ~= nil and (is_valid_workspace(active.id) or is_parking_workspace(active)) then
         return
     end
 
     local visible = {}
     for _, other in ipairs(hl.get_monitors()) do
-        if other.id ~= current.id and other.active_workspace ~= nil then
+        if other.id ~= current.id
+            and other.active_workspace ~= nil
+            and is_valid_workspace(other.active_workspace.id) then
             visible[other.active_workspace.id] = true
         end
     end
@@ -221,6 +256,12 @@ hl.bind("F11", hl.dsp.window.fullscreen())
 -- Screenshots
 hl.bind("Print",         hl.dsp.exec_cmd("screenshot-select"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("screenshot-full"))
+
+-- System menu
+hl.bind("SUPER + Enter", hl.dsp.exec_cmd("system-menu"), { release = true })
+
+-- Monitor layout menu
+hl.bind("SUPER + P", hl.dsp.exec_cmd("monitor-menu"))
 
 -- Media keys
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+"))

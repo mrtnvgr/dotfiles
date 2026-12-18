@@ -10,6 +10,7 @@ in {
       xdg-utils
 
       ripgrep
+      jq
 
       xxd
       colordiff

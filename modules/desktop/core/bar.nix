@@ -39,63 +39,63 @@
     #workspaces button:nth-child(1) {
       color: {{ red }};
     }
-    #workspaces button.active:nth-child(1) {
+    #workspaces button.visible.hosting-monitor:nth-child(1) {
       border-color: {{ red }};
     }
 
     #workspaces button:nth-child(2) {
       color: {{ green }};
     }
-    #workspaces button.active:nth-child(2) {
+    #workspaces button.visible.hosting-monitor:nth-child(2) {
       border-color: {{ green }};
     }
 
     #workspaces button:nth-child(3) {
       color: {{ yellow }};
     }
-    #workspaces button.active:nth-child(3) {
+    #workspaces button.visible.hosting-monitor:nth-child(3) {
       border-color: {{ yellow }};
     }
 
     #workspaces button:nth-child(4) {
       color: {{ blue }};
     }
-    #workspaces button.active:nth-child(4) {
+    #workspaces button.visible.hosting-monitor:nth-child(4) {
       border-color: {{ blue }};
     }
 
     #workspaces button:nth-child(5) {
       color: {{ purple }};
     }
-    #workspaces button.active:nth-child(5) {
+    #workspaces button.visible.hosting-monitor:nth-child(5) {
       border-color: {{ purple }};
     }
 
     #workspaces button:nth-child(6) {
       color: {{ pink }};
     }
-    #workspaces button.active:nth-child(6) {
+    #workspaces button.visible.hosting-monitor:nth-child(6) {
       border-color: {{ pink }};
     }
 
     #workspaces button:nth-child(7) {
       color: {{ teal }};
     }
-    #workspaces button.active:nth-child(7) {
+    #workspaces button.visible.hosting-monitor:nth-child(7) {
       border-color: {{ teal }};
     }
 
     #workspaces button:nth-child(8) {
       color: {{ orange }};
     }
-    #workspaces button.active:nth-child(8) {
+    #workspaces button.visible.hosting-monitor:nth-child(8) {
       border-color: {{ orange }};
     }
 
     #workspaces button.empty {
       opacity: 0.5;
     }
-    #workspaces button.active {
+    #workspaces button.visible.hosting-monitor {
       opacity: 1;
     }
 
@@ -183,6 +183,7 @@
 
     "hyprland/workspaces" = {
       persistent-workspaces."*" = [ 1 2 3 4 5 6 7 8 ];
+      ignore-workspaces = [ "^parking-.*" ];
     };
 
     tray = {
