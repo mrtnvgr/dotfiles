@@ -132,8 +132,8 @@
     /* Modules */
     #battery,
     #clock,
-    #backlight,
     #wireplumber,
+    #backlight,
     #tray {
       padding: 0 8px;
       margin: 4px;
@@ -179,7 +179,7 @@
 
     modules-left = [ "hyprland/workspaces" ];
     modules-center = [ "tray" ];
-    modules-right = [ "wireplumber" "backlight" "battery" "clock" ];
+    modules-right = [ "backlight" "wireplumber" "battery" "clock" ];
 
     "hyprland/workspaces" = {
       persistent-workspaces."*" = [ 1 2 3 4 5 6 7 8 ];
