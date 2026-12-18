@@ -77,6 +77,97 @@ hl.config({
     },
 })
 
+-- Eight global, persistent workspaces shared by all monitors. Workspaces are
+-- not bound to a monitor: a monitor only displays whichever one is focused there.
+local WORKSPACE_COUNT = 8
+
+for i = 1, WORKSPACE_COUNT do
+    hl.workspace_rule({
+        workspace = tostring(i),
+        persistent = true,
+    })
+end
+
+local function is_valid_workspace(id)
+    return type(id) == "number" and id >= 1 and id <= WORKSPACE_COUNT
+end
+
+-- Focus a workspace on the monitor under the cursor. If it is displayed on
+-- another monitor, Hyprland swaps the two monitors' active workspaces.
+local function focus_workspace_on_cursor_monitor(workspace)
+    local cursor_monitor = hl.get_monitor_at_cursor() or hl.get_active_monitor()
+    if cursor_monitor == nil then
+        return
+    end
+
+    local active_monitor = hl.get_active_monitor()
+    if active_monitor == nil or active_monitor.id ~= cursor_monitor.id then
+        hl.dispatch(hl.dsp.focus({ monitor = cursor_monitor.name }))
+    end
+
+    hl.dispatch(hl.dsp.focus({
+        workspace = workspace,
+        on_current_monitor = true,
+    }))
+end
+
+-- Hyprland may open a brand-new workspace when a monitor is plugged in. Show an
+-- existing workspace that is not visible elsewhere instead, so no workspace
+-- outside 1-8 is ever kept around.
+local function show_existing_workspace_on_monitor(monitor)
+    if monitor == nil or not monitor.enabled or monitor.is_mirror then
+        return
+    end
+
+    local current = hl.get_monitor(monitor.name)
+    if current == nil then
+        return
+    end
+
+    local active = current.active_workspace
+    if active ~= nil and is_valid_workspace(active.id) then
+        return
+    end
+
+    local visible = {}
+    for _, other in ipairs(hl.get_monitors()) do
+        if other.id ~= current.id and other.active_workspace ~= nil then
+            visible[other.active_workspace.id] = true
+        end
+    end
+
+    for i = 1, WORKSPACE_COUNT do
+        if not visible[i] then
+            current:set_workspace(tostring(i))
+            return
+        end
+    end
+end
+
+local function handle_workspace_created(workspace)
+    if workspace == nil or workspace.special then
+        return
+    end
+
+    local id = workspace.id
+    if type(id) ~= "number" or (id >= 1 and id <= WORKSPACE_COUNT) then
+        return
+    end
+
+    show_existing_workspace_on_monitor(workspace.monitor)
+end
+
+local function reconcile_monitor_workspaces()
+    for _, monitor in ipairs(hl.get_monitors()) do
+        show_existing_workspace_on_monitor(monitor)
+    end
+end
+
+hl.on("monitor.added", show_existing_workspace_on_monitor)
+hl.on("workspace.created", handle_workspace_created)
+hl.on("hyprland.start", reconcile_monitor_workspaces)
+hl.on("config.reloaded", reconcile_monitor_workspaces)
+
 hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("foot"))
 hl.bind("SUPER + SHIFT + F",      hl.dsp.exec_cmd(os.getenv("BROWSER")))
 hl.bind("SUPER + SHIFT + E",      hl.dsp.exec_cmd("foot nvim")) -- E stands for editor
@@ -104,36 +195,26 @@ hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
 hl.bind("SUPER + SHIFT + up",    hl.dsp.window.move({ direction = "u" }))
 hl.bind("SUPER + SHIFT + down",  hl.dsp.window.move({ direction = "d" }))
 
--- Switch workspaces with mainMod + [1-8]
-hl.bind("SUPER + 1", hl.dsp.focus({ workspace = 1 }))
-hl.bind("SUPER + 2", hl.dsp.focus({ workspace = 2 }))
-hl.bind("SUPER + 3", hl.dsp.focus({ workspace = 3 }))
-hl.bind("SUPER + 4", hl.dsp.focus({ workspace = 4 }))
-hl.bind("SUPER + 5", hl.dsp.focus({ workspace = 5 }))
-hl.bind("SUPER + 6", hl.dsp.focus({ workspace = 6 }))
-hl.bind("SUPER + 7", hl.dsp.focus({ workspace = 7 }))
-hl.bind("SUPER + 8", hl.dsp.focus({ workspace = 8 }))
+for i = 1, WORKSPACE_COUNT do
+    local workspace = i
 
--- Move active window to a workspace with mainMod + SHIFT + [1-8]
-hl.bind("SUPER + SHIFT + 1", hl.dsp.window.move({ workspace = 1 }))
-hl.bind("SUPER + SHIFT + 2", hl.dsp.window.move({ workspace = 2 }))
-hl.bind("SUPER + SHIFT + 3", hl.dsp.window.move({ workspace = 3 }))
-hl.bind("SUPER + SHIFT + 4", hl.dsp.window.move({ workspace = 4 }))
-hl.bind("SUPER + SHIFT + 5", hl.dsp.window.move({ workspace = 5 }))
-hl.bind("SUPER + SHIFT + 6", hl.dsp.window.move({ workspace = 6 }))
-hl.bind("SUPER + SHIFT + 7", hl.dsp.window.move({ workspace = 7 }))
-hl.bind("SUPER + SHIFT + 8", hl.dsp.window.move({ workspace = 8 }))
+    -- Switch workspaces on the monitor under the cursor
+    hl.bind("SUPER + " .. workspace, function()
+        focus_workspace_on_cursor_monitor(workspace)
+    end)
 
--- Move active window to a workspace without switching to it
--- with mainMod + CTRL + SHIFT + [1-8]
-hl.bind("SUPER + CTRL + SHIFT + 1", hl.dsp.window.move({ workspace = 1, follow = false }))
-hl.bind("SUPER + CTRL + SHIFT + 2", hl.dsp.window.move({ workspace = 2, follow = false }))
-hl.bind("SUPER + CTRL + SHIFT + 3", hl.dsp.window.move({ workspace = 3, follow = false }))
-hl.bind("SUPER + CTRL + SHIFT + 4", hl.dsp.window.move({ workspace = 4, follow = false }))
-hl.bind("SUPER + CTRL + SHIFT + 5", hl.dsp.window.move({ workspace = 5, follow = false }))
-hl.bind("SUPER + CTRL + SHIFT + 6", hl.dsp.window.move({ workspace = 6, follow = false }))
-hl.bind("SUPER + CTRL + SHIFT + 7", hl.dsp.window.move({ workspace = 7, follow = false }))
-hl.bind("SUPER + CTRL + SHIFT + 8", hl.dsp.window.move({ workspace = 8, follow = false }))
+    -- Move active window to a workspace and follow it there
+    hl.bind("SUPER + SHIFT + " .. workspace, hl.dsp.window.move({
+        workspace = workspace,
+        follow = true,
+    }))
+
+    -- Move active window to a workspace without switching to it
+    hl.bind("SUPER + CTRL + SHIFT + " .. workspace, hl.dsp.window.move({
+        workspace = workspace,
+        follow = false,
+    }))
+end
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   { mouse = true })
