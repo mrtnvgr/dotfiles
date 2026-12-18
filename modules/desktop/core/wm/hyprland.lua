@@ -258,7 +258,7 @@ hl.bind("Print",         hl.dsp.exec_cmd("screenshot-select"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("screenshot-full"))
 
 -- System menu
-hl.bind("SUPER + Enter", hl.dsp.exec_cmd("system-menu"), { release = true })
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("system-menu"))
 
 -- Monitor layout menu
 hl.bind("SUPER + P", hl.dsp.exec_cmd("monitor-menu"))
