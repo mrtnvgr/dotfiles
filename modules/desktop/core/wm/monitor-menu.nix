@@ -64,7 +64,8 @@
             sort -rVu |
             tofi --require-match=true --num-results=0) || exit 0
           [ -n "$mode" ] || exit 0
-          hyprctl eval "hl.monitor({ output = '$name', mode = '$mode' })"
+          # TODO: scale is hardcoded for now, it resets to 1.5 for my laptop
+          hyprctl eval "hl.monitor({ output = '$name', mode = '$mode', scale = 1.0 })"
           ;;
         *)
           exit 0
