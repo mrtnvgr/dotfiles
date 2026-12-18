@@ -87,14 +87,14 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "tone3000";
-  version = "0.0.14-beta";
+  version = "0.0.14-beta.2";
 
   src = fetchFromGitHub {
     owner = "tone-3000";
     repo = "tone3000-plugin";
     tag = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-MhmEEZP4quXnRf/SIwNpASwJyX5vs7kaSZEftKTKges=";
+    hash = "sha256-jDjglylDlItmWwxBvwGGESLeY9nndPHSwLSs7EtlAo8=";
   };
 
   nativeBuildInputs = [
