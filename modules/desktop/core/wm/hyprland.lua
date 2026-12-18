@@ -94,10 +94,35 @@ local function parking_workspace_selector(monitor)
     return "name:" .. PARKING_PREFIX .. monitor.name
 end
 
-local function is_parking_workspace(workspace)
+local function is_own_parking_workspace(monitor, workspace)
     return workspace ~= nil
-        and workspace.name ~= nil
-        and workspace.name:sub(1, #PARKING_PREFIX) == PARKING_PREFIX
+        and workspace.name == PARKING_PREFIX .. monitor.name
+end
+
+local function is_real_monitor(monitor)
+    return monitor ~= nil
+        and monitor.enabled
+        and not monitor.is_mirror
+        and monitor.name ~= "FALLBACK"
+end
+
+local function has_intentional_workspace(monitor)
+    local active = monitor.active_workspace
+    return active ~= nil
+        and (is_valid_workspace(active.id) or is_own_parking_workspace(monitor, active))
+end
+
+local function park_monitor(monitor)
+    if not is_real_monitor(monitor) then
+        return
+    end
+
+    local current = hl.get_monitor(monitor.name) or monitor
+    if not is_real_monitor(current) or is_own_parking_workspace(current, current.active_workspace) then
+        return
+    end
+
+    current:set_workspace(parking_workspace_selector(current))
 end
 
 -- Focus a workspace on the monitor under the cursor. If it is displayed on
@@ -137,63 +162,53 @@ local function focus_workspace_on_cursor_monitor(workspace)
     }))
 end
 
--- Hyprland may open a brand-new workspace when a monitor is plugged in. Show an
--- existing workspace that is not visible elsewhere instead, so no workspace
--- outside 1-8 is ever kept around.
-local function show_existing_workspace_on_monitor(monitor)
-    if monitor == nil or not monitor.enabled or monitor.is_mirror then
-        return
-    end
-
-    local current = hl.get_monitor(monitor.name)
-    if current == nil then
-        return
-    end
-
-    local active = current.active_workspace
-    if active ~= nil and (is_valid_workspace(active.id) or is_parking_workspace(active)) then
-        return
-    end
-
-    local visible = {}
-    for _, other in ipairs(hl.get_monitors()) do
-        if other.id ~= current.id
-            and other.active_workspace ~= nil
-            and is_valid_workspace(other.active_workspace.id) then
-            visible[other.active_workspace.id] = true
+-- At login, leave one real monitor on a numbered workspace and park the rest.
+-- Monitors added later are parked by the monitor.added handler below.
+local function setup_startup_workspaces()
+    local monitors = hl.get_monitors()
+    local primary = hl.get_active_monitor()
+    if not is_real_monitor(primary) then
+        primary = nil
+        for _, monitor in ipairs(monitors) do
+            if is_real_monitor(monitor) then
+                primary = monitor
+                break
+            end
         end
     end
 
-    for i = 1, WORKSPACE_COUNT do
-        if not visible[i] then
-            current:set_workspace(tostring(i))
-            return
+    if primary == nil then
+        return
+    end
+
+    -- Park secondary monitors first so workspace 1 is free to move to primary.
+    for _, monitor in ipairs(monitors) do
+        if monitor.id ~= primary.id then
+            park_monitor(monitor)
+        end
+    end
+
+    local current_primary = hl.get_monitor(primary.name) or primary
+    if is_real_monitor(current_primary) then
+        local active = current_primary.active_workspace
+        if active == nil or not is_valid_workspace(active.id) then
+            current_primary:set_workspace("1")
         end
     end
 end
 
-local function handle_workspace_created(workspace)
-    if workspace == nil or workspace.special then
-        return
-    end
-
-    local id = workspace.id
-    if type(id) ~= "number" or (id >= 1 and id <= WORKSPACE_COUNT) then
-        return
-    end
-
-    show_existing_workspace_on_monitor(workspace.monitor)
-end
-
+-- Repair only monitors stuck on workspaces outside 1-8 or their own parking
+-- workspace. Reloading config must not disturb intentional workspace layouts.
 local function reconcile_monitor_workspaces()
     for _, monitor in ipairs(hl.get_monitors()) do
-        show_existing_workspace_on_monitor(monitor)
+        if is_real_monitor(monitor) and not has_intentional_workspace(monitor) then
+            park_monitor(monitor)
+        end
     end
 end
 
-hl.on("monitor.added", show_existing_workspace_on_monitor)
-hl.on("workspace.created", handle_workspace_created)
-hl.on("hyprland.start", reconcile_monitor_workspaces)
+hl.on("monitor.added", park_monitor)
+hl.on("hyprland.start", setup_startup_workspaces)
 hl.on("config.reloaded", reconcile_monitor_workspaces)
 
 hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("foot"))
