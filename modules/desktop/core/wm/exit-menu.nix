@@ -18,7 +18,7 @@
 
       case "$choice" in
         "Exit to TTY")
-          hyprctl dispatch exit
+          hyprctl dispatch 'hl.dsp.exit()'
           ;;
         "Hibernate")
           lock -fork-on-lock
