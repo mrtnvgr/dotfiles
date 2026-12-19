@@ -221,7 +221,7 @@ hl.bind("SUPER + Tab", hl.dsp.focus({ monitor = "+1" }))
 hl.bind("SUPER + L", hl.dsp.exec_cmd("lock"))
 
 hl.bind("SUPER + SHIFT + C", hl.dsp.window.close())
-hl.bind("SUPER + SHIFT + Q", hl.dsp.exit())
+hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd("exit-menu"))
 
 hl.bind("SUPER + V", hl.dsp.window.float())
 hl.bind("SUPER + C", hl.dsp.window.center())
