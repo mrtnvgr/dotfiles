@@ -50,7 +50,8 @@
 
       case "$choice" in
         Enable)
-          hyprctl eval "hl.monitor({ output = '$name', disabled = false })"
+          # TODO: scale is hardcoded for now, it resets to 1.5 for my laptop
+          hyprctl eval "hl.monitor({ output = '$name', disabled = false, scale = 1.0 })"
           ;;
         Disable)
           if [ "$(jq '[.[] | select(.disabled | not)] | length' <<<"$monitors")" -le 1 ]; then
