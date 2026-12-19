@@ -106,6 +106,27 @@ local function is_real_monitor(monitor)
         and monitor.name ~= "FALLBACK"
 end
 
+-- Place each monitor in its own far-apart slot so the cursor cannot cross from
+-- one monitor to another. Hyprland clamps the pointer to the nearest monitor,
+-- and the gap is far larger than any single pointer motion delta.
+local MONITOR_SLOT_STRIDE = 32768
+
+local function isolate_monitors()
+    for _, monitor in ipairs(hl.get_monitors()) do
+        if is_real_monitor(monitor) then
+            local target_x = monitor.id * MONITOR_SLOT_STRIDE
+            if monitor.x ~= target_x or monitor.y ~= 0 then
+                hl.monitor({
+                    output = monitor.name,
+                    position = string.format("%dx0", target_x),
+                    scale = monitor.scale,
+                    transform = monitor.transform,
+                })
+            end
+        end
+    end
+end
+
 local function has_intentional_workspace(monitor)
     local active = monitor.active_workspace
     return active ~= nil
@@ -209,7 +230,10 @@ end
 
 hl.on("monitor.added", park_monitor)
 hl.on("hyprland.start", setup_startup_workspaces)
+hl.on("hyprland.start", isolate_monitors)
 hl.on("config.reloaded", reconcile_monitor_workspaces)
+hl.on("config.reloaded", isolate_monitors)
+hl.on("monitor.layout_changed", isolate_monitors)
 
 hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("foot"))
 hl.bind("SUPER + SHIFT + F",      hl.dsp.exec_cmd(os.getenv("BROWSER")))
@@ -217,6 +241,7 @@ hl.bind("SUPER + SHIFT + E",      hl.dsp.exec_cmd("foot nvim")) -- E stands for 
 hl.bind("SUPER + O", hl.dsp.exec_cmd("tofi-run | xargs -r setsid -f"))
 
 hl.bind("SUPER + Tab", hl.dsp.focus({ monitor = "+1" }))
+hl.bind("SUPER + SHIFT + Tab", hl.dsp.window.move({ monitor = "+1" }))
 
 hl.bind("SUPER + L", hl.dsp.exec_cmd("lock"))
 
