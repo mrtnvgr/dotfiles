@@ -14,10 +14,6 @@ in {
 
       remotePlay.openFirewall = true;
 
-      # for wayland
-      # TODO: move to wayland?
-      extest.enable = true;
-
       # extraCompatPackages = [ pkgs.proton-ge-bin ];
     };
 
