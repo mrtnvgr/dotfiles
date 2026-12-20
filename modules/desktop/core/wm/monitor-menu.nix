@@ -36,6 +36,16 @@
       monitor=$(jq -c --arg name "$name" '.[] | select(.name == $name)' <<<"$monitors")
       disabled=$(jq -r '.disabled' <<<"$monitor")
       current_mode=$(jq -r '"\(.width)x\(.height)@\(.refreshRate | round)Hz"' <<<"$monitor")
+      mirror_label=$(jq -r --arg name "$name" '
+        def clean_vendor: sub(" (Corporation|Corp\\.?|Inc\\.?|Incorporated|Ltd\\.?|Limited|LLC|GmbH|Co\\.,? ?Ltd\\.?)$"; ""; "i");
+        (.[] | select(.name == $name) | .mirrorOf) as $mirror_of
+        | if $mirror_of == "none" then
+            "<none>"
+          else
+            (.[] | select((.id | tostring) == $mirror_of)
+              | ((.make // "" | clean_vendor) + " " + (.model // "") | gsub("^ +| +$"; ""))) // $mirror_of
+          end
+      ' <<<"$monitors")
 
       if [ "$disabled" = "true" ]; then
         toggle="Enable"
@@ -44,7 +54,8 @@
       fi
 
       actions="$toggle
-      Mode: $current_mode"
+      Mode: $current_mode
+      Mirror of: $mirror_label"
 
       choice=$(printf '%s\n' "$actions" | tofi --require-match=true) || exit 0
 
@@ -67,6 +78,43 @@
           [ -n "$mode" ] || exit 0
           # TODO: scale is hardcoded for now, it resets to 1.5 for my laptop
           hyprctl eval "hl.monitor({ output = '$name', mode = '$mode', scale = 1.0 })"
+          ;;
+        Mirror\ of:*)
+          target_entries=$(jq -r --arg name "$name" '
+            def clean_vendor: sub(" (Corporation|Corp\\.?|Inc\\.?|Incorporated|Ltd\\.?|Limited|LLC|GmbH|Co\\.,? ?Ltd\\.?)$"; ""; "i");
+            .[]
+            | select(.name != $name and (.disabled | not) and .mirrorOf == "none")
+            | ((.make // "" | clean_vendor) + " " + (.model // "") | gsub("^ +| +$"; "")) as $label
+            | "\($label)\t\(.name)"
+          ' <<<"$monitors")
+          target_list="<Disable mirroring>"
+          if [ -n "$target_entries" ]; then
+            target_list+=$'\n'"$(cut -f1 <<<"$target_entries")"
+          fi
+
+          choice=$(printf '%s\n' "$target_list" | tofi --require-match=true) || exit 0
+          [ -n "$choice" ] || exit 0
+
+          if [ "$choice" = "<Disable mirroring>" ]; then
+            hyprctl eval "hl.monitor({ output = '$name', mirror = \"\" })"
+            exit 0
+          fi
+
+          target=
+          while IFS=$'\t' read -r label target_name; do
+            if [ "$label" = "$choice" ]; then
+              target="$target_name"
+              break
+            fi
+          done <<<"$target_entries"
+          [ -n "$target" ] || exit 0
+
+          if [ "$disabled" = "true" ]; then
+            # TODO: scale is hardcoded for now, it resets to 1.5 for my laptop
+            hyprctl eval "hl.monitor({ output = '$name', mirror = '$target', disabled = false, scale = 1.0 })"
+          else
+            hyprctl eval "hl.monitor({ output = '$name', mirror = '$target' })"
+          fi
           ;;
         *)
           exit 0
